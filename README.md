@@ -86,10 +86,10 @@ Just talk to Claude:
 - "What subscriptions am I paying for?"
 - "How do I pay off my cards fastest with an extra $300 a month?"
 
-Try it without real data first:
+Try it without real data first: ask Claude to "try money-coach with sample data", or run the generator from a clone of this repo:
 
 ```bash
-python3 ~/.claude/skills/money-coach/scripts/make_sample.py --out ./money-coach-sample --country US
+python3 skills/money-coach/scripts/make_sample.py --out ./money-coach-sample --country US
 ```
 
 That writes six months of fictional statements in different bank layouts. The [sample review](https://parag08.github.io/money-coach/) was made from them. To rebuild it after changing the report template, run `python3 docs/build_sample.py`.

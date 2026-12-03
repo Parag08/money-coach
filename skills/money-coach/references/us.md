@@ -1,6 +1,8 @@
 # United States notes
 
-General context for coaching US users. **Contribution limits change every year.** The figures below are the 2025 limits, given for scale only; before quoting one, check the current year on irs.gov (search the rule, never the user's figures) or say "check this year's limit".
+Last checked: 2026-12-03 (2026 and 2027 limits, from irs.gov)
+
+General context for coaching US users. **Contribution limits change every year.** The figures below are given for scale. Before quoting one as fact, check it for the year in question on irs.gov (search the rule, never the user's figures) or say "check this year's limit". If the "Last checked" date above is more than 12 months old, say the figures may be out of date.
 
 ## Everyday patterns to look for
 
@@ -21,7 +23,19 @@ General context for coaching US users. **Contribution limits change every year.*
 7. More 401(k) contributions up to the annual limit
 8. Taxable brokerage account for goals beyond that
 
-2025 limits for scale: 401(k) $23,500 employee deferral (plus catch-up from 50); IRA $7,000 (plus $1,000 from 50); HSA $4,300 self-only / $8,550 family.
+Limits for scale:
+
+| | 2026 | 2027 |
+|---|---:|---:|
+| 401(k) / 403(b) / 457 employee deferral | $24,500 | $25,500 |
+| 401(k) catch-up, age 50+ | $8,000 | $8,500 |
+| 401(k) catch-up, ages 60-63 | $11,250 | $11,750 |
+| IRA (traditional + Roth combined) | $7,500 | $7,500 |
+| IRA catch-up, age 50+ | $1,100 | $1,100 |
+| HSA, self-only / family | $4,400 / $8,750 | $4,500 / $9,000 |
+| HSA catch-up, age 55+ | $1,000 | $1,000 |
+
+Roth IRA income limits also change yearly; check them before suggesting a direct Roth contribution.
 
 ## Where money usually goes, by purpose
 
