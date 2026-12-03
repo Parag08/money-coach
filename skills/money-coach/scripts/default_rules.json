@@ -1,0 +1,1421 @@
+{
+ "_comment": "Keyword rules matched against the UPPERCASE transaction description, first match wins. sign: in = inflows only, out = outflows only, any = both. User rules (set-category) always win over these.",
+ "transfer_keywords": [
+  "CREDIT CARD PAYMENT",
+  "CC PAYMENT",
+  "PAYMENT RECEIVED",
+  "PAYMENT - THANK YOU",
+  "PAYMENT THANK YOU",
+  "AUTOMATIC PAYMENT",
+  "SELF TRANSFER",
+  "TRANSFER TO SELF",
+  "OWN ACCOUNT",
+  "INTERNAL TRANSFER",
+  "CRED CLUB",
+  "BILLDESK CC",
+  "TRANSFER TO SAVINGS",
+  "TRANSFER FROM SAVINGS",
+  "TRANSFER FROM CHECKING",
+  "TRANSFER TO CHECKING",
+  "CREDIT CARD AUTOPAY",
+  "CARD AUTOPAY"
+ ],
+ "rules": [
+  [
+   "BAJAJ FINANCE",
+   "Debt Payments",
+   "out"
+  ],
+  [
+   "BAJAJ FINSERV",
+   "Debt Payments",
+   "out"
+  ],
+  [
+   "HOME LOAN",
+   "Debt Payments",
+   "out"
+  ],
+  [
+   "CAR LOAN",
+   "Debt Payments",
+   "out"
+  ],
+  [
+   "STUDENT LOAN",
+   "Debt Payments",
+   "out"
+  ],
+  [
+   "NAVIENT",
+   "Debt Payments",
+   "out"
+  ],
+  [
+   "LATE PAYMENT",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "IGST",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "CGST",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "SGST",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "BONUS",
+   "Income",
+   "in"
+  ],
+  [
+   "INCENTIVE",
+   "Income",
+   "in"
+  ],
+  [
+   "REIMBURSEMENT",
+   "Income",
+   "in"
+  ],
+  [
+   "SALARY",
+   "Income",
+   "in"
+  ],
+  [
+   "PAYROLL",
+   "Income",
+   "in"
+  ],
+  [
+   "SAL CR",
+   "Income",
+   "in"
+  ],
+  [
+   "DIRECT DEP",
+   "Income",
+   "in"
+  ],
+  [
+   "DIVIDEND",
+   "Income",
+   "in"
+  ],
+  [
+   "INTEREST",
+   "Income",
+   "in"
+  ],
+  [
+   "INT.PD",
+   "Income",
+   "in"
+  ],
+  [
+   "CASHBACK",
+   "Income",
+   "in"
+  ],
+  [
+   "TAX REFUND",
+   "Income",
+   "in"
+  ],
+  [
+   "INTEREST",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "FINANCE CHARGE",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "LATE FEE",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "ANNUAL FEE",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "GST ON",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "SMS CHARGES",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "OVERDRAFT",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "ATM FEE",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "MF SIP",
+   "Investments",
+   "out"
+  ],
+  [
+   "SIP",
+   "Investments",
+   "out"
+  ],
+  [
+   "GROWW",
+   "Investments",
+   "any"
+  ],
+  [
+   "ZERODHA",
+   "Investments",
+   "any"
+  ],
+  [
+   "KUVERA",
+   "Investments",
+   "any"
+  ],
+  [
+   "COIN BY",
+   "Investments",
+   "any"
+  ],
+  [
+   "PPF",
+   "Investments",
+   "out"
+  ],
+  [
+   "NPS",
+   "Investments",
+   "out"
+  ],
+  [
+   "VANGUARD",
+   "Investments",
+   "any"
+  ],
+  [
+   "FIDELITY",
+   "Investments",
+   "any"
+  ],
+  [
+   "SCHWAB",
+   "Investments",
+   "any"
+  ],
+  [
+   "ROBINHOOD",
+   "Investments",
+   "any"
+  ],
+  [
+   "BROKERAGE",
+   "Investments",
+   "any"
+  ],
+  [
+   "RECURRING DEPOSIT",
+   "Investments",
+   "out"
+  ],
+  [
+   "RENT",
+   "Housing",
+   "out"
+  ],
+  [
+   "MAINTENANCE",
+   "Housing",
+   "out"
+  ],
+  [
+   "MORTGAGE",
+   "Housing",
+   "out"
+  ],
+  [
+   "NOBROKER",
+   "Housing",
+   "out"
+  ],
+  [
+   "HOA",
+   "Housing",
+   "out"
+  ],
+  [
+   "BESCOM",
+   "Utilities",
+   "out"
+  ],
+  [
+   "TATA POWER",
+   "Utilities",
+   "out"
+  ],
+  [
+   "ADANI ELECTRICITY",
+   "Utilities",
+   "out"
+  ],
+  [
+   "MSEDCL",
+   "Utilities",
+   "out"
+  ],
+  [
+   "ELECTRICITY",
+   "Utilities",
+   "out"
+  ],
+  [
+   "AIRTEL",
+   "Utilities",
+   "out"
+  ],
+  [
+   "JIO",
+   "Utilities",
+   "out"
+  ],
+  [
+   "VODAFONE",
+   "Utilities",
+   "out"
+  ],
+  [
+   "BSNL",
+   "Utilities",
+   "out"
+  ],
+  [
+   "ACT FIBERNET",
+   "Utilities",
+   "out"
+  ],
+  [
+   "GAS BILL",
+   "Utilities",
+   "out"
+  ],
+  [
+   "WATER",
+   "Utilities",
+   "out"
+  ],
+  [
+   "COMCAST",
+   "Utilities",
+   "out"
+  ],
+  [
+   "XFINITY",
+   "Utilities",
+   "out"
+  ],
+  [
+   "VERIZON",
+   "Utilities",
+   "out"
+  ],
+  [
+   "AT&T",
+   "Utilities",
+   "out"
+  ],
+  [
+   "T-MOBILE",
+   "Utilities",
+   "out"
+  ],
+  [
+   "PG&E",
+   "Utilities",
+   "out"
+  ],
+  [
+   "CON EDISON",
+   "Utilities",
+   "out"
+  ],
+  [
+   "SPECTRUM",
+   "Utilities",
+   "out"
+  ],
+  [
+   "BIGBASKET",
+   "Groceries",
+   "any"
+  ],
+  [
+   "BLINKIT",
+   "Groceries",
+   "any"
+  ],
+  [
+   "ZEPTO",
+   "Groceries",
+   "any"
+  ],
+  [
+   "DMART",
+   "Groceries",
+   "any"
+  ],
+  [
+   "INSTAMART",
+   "Groceries",
+   "any"
+  ],
+  [
+   "JIOMART",
+   "Groceries",
+   "any"
+  ],
+  [
+   "MORE RETAIL",
+   "Groceries",
+   "any"
+  ],
+  [
+   "RELIANCE FRESH",
+   "Groceries",
+   "any"
+  ],
+  [
+   "NATURES BASKET",
+   "Groceries",
+   "any"
+  ],
+  [
+   "WHOLE FOODS",
+   "Groceries",
+   "any"
+  ],
+  [
+   "TRADER JOE",
+   "Groceries",
+   "any"
+  ],
+  [
+   "SAFEWAY",
+   "Groceries",
+   "any"
+  ],
+  [
+   "KROGER",
+   "Groceries",
+   "any"
+  ],
+  [
+   "COSTCO",
+   "Groceries",
+   "any"
+  ],
+  [
+   "ALDI",
+   "Groceries",
+   "any"
+  ],
+  [
+   "PUBLIX",
+   "Groceries",
+   "any"
+  ],
+  [
+   "H-E-B",
+   "Groceries",
+   "any"
+  ],
+  [
+   "WEGMANS",
+   "Groceries",
+   "any"
+  ],
+  [
+   "SWIGGY",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "ZOMATO",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "EATCLUB",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "STARBUCKS",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "CAFE",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "RESTAURANT",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "DOMINO",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "MCDONALD",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "KFC",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "DOORDASH",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "UBER EATS",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "GRUBHUB",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "CHIPOTLE",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "COFFEE",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "PIZZA",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "UBER",
+   "Transport",
+   "any"
+  ],
+  [
+   "OLA",
+   "Transport",
+   "any"
+  ],
+  [
+   "RAPIDO",
+   "Transport",
+   "any"
+  ],
+  [
+   "METRO",
+   "Transport",
+   "any"
+  ],
+  [
+   "IRCTC",
+   "Travel",
+   "any"
+  ],
+  [
+   "LYFT",
+   "Transport",
+   "any"
+  ],
+  [
+   "FASTAG",
+   "Transport",
+   "any"
+  ],
+  [
+   "PARKING",
+   "Transport",
+   "any"
+  ],
+  [
+   "TOLL",
+   "Transport",
+   "any"
+  ],
+  [
+   "PETROL",
+   "Fuel",
+   "any"
+  ],
+  [
+   "FUEL",
+   "Fuel",
+   "any"
+  ],
+  [
+   "HPCL",
+   "Fuel",
+   "any"
+  ],
+  [
+   "BPCL",
+   "Fuel",
+   "any"
+  ],
+  [
+   "INDIAN OIL",
+   "Fuel",
+   "any"
+  ],
+  [
+   "SHELL",
+   "Fuel",
+   "any"
+  ],
+  [
+   "CHEVRON",
+   "Fuel",
+   "any"
+  ],
+  [
+   "EXXON",
+   "Fuel",
+   "any"
+  ],
+  [
+   "NETFLIX",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "SPOTIFY",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "HOTSTAR",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "PRIME VIDEO",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "YOUTUBE",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "APPLE.COM",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "GOOGLE ONE",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "ICLOUD",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "CHATGPT",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "OPENAI",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "ANTHROPIC",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "CLAUDE.AI",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "ADOBE",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "LINKEDIN",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "NOTION",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "DISNEY",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "HULU",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "AUDIBLE",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "CULT",
+   "Health",
+   "any"
+  ],
+  [
+   "GYM",
+   "Health",
+   "any"
+  ],
+  [
+   "FITNESS",
+   "Health",
+   "any"
+  ],
+  [
+   "PHARM",
+   "Health",
+   "any"
+  ],
+  [
+   "APOLLO",
+   "Health",
+   "any"
+  ],
+  [
+   "1MG",
+   "Health",
+   "any"
+  ],
+  [
+   "PRACTO",
+   "Health",
+   "any"
+  ],
+  [
+   "HOSPITAL",
+   "Health",
+   "any"
+  ],
+  [
+   "CLINIC",
+   "Health",
+   "any"
+  ],
+  [
+   "CVS",
+   "Health",
+   "any"
+  ],
+  [
+   "WALGREENS",
+   "Health",
+   "any"
+  ],
+  [
+   "DENTAL",
+   "Health",
+   "any"
+  ],
+  [
+   "INSURANCE",
+   "Insurance",
+   "out"
+  ],
+  [
+   "LIC",
+   "Insurance",
+   "out"
+  ],
+  [
+   "POLICYBAZAAR",
+   "Insurance",
+   "out"
+  ],
+  [
+   "HDFC LIFE",
+   "Insurance",
+   "out"
+  ],
+  [
+   "ACKO",
+   "Insurance",
+   "out"
+  ],
+  [
+   "GEICO",
+   "Insurance",
+   "out"
+  ],
+  [
+   "STATE FARM",
+   "Insurance",
+   "out"
+  ],
+  [
+   "PROGRESSIVE",
+   "Insurance",
+   "out"
+  ],
+  [
+   "PREMIUM",
+   "Insurance",
+   "out"
+  ],
+  [
+   "SCHOOL",
+   "Education",
+   "out"
+  ],
+  [
+   "TUITION",
+   "Education",
+   "out"
+  ],
+  [
+   "UDEMY",
+   "Education",
+   "any"
+  ],
+  [
+   "COURSERA",
+   "Education",
+   "any"
+  ],
+  [
+   "BYJU",
+   "Education",
+   "any"
+  ],
+  [
+   "MAKEMYTRIP",
+   "Travel",
+   "any"
+  ],
+  [
+   "GOIBIBO",
+   "Travel",
+   "any"
+  ],
+  [
+   "INDIGO",
+   "Travel",
+   "any"
+  ],
+  [
+   "AIR INDIA",
+   "Travel",
+   "any"
+  ],
+  [
+   "AIRBNB",
+   "Travel",
+   "any"
+  ],
+  [
+   "OYO",
+   "Travel",
+   "any"
+  ],
+  [
+   "BOOKING.COM",
+   "Travel",
+   "any"
+  ],
+  [
+   "EXPEDIA",
+   "Travel",
+   "any"
+  ],
+  [
+   "DELTA",
+   "Travel",
+   "any"
+  ],
+  [
+   "UNITED AIR",
+   "Travel",
+   "any"
+  ],
+  [
+   "MARRIOTT",
+   "Travel",
+   "any"
+  ],
+  [
+   "HOTEL",
+   "Travel",
+   "any"
+  ],
+  [
+   "BOOKMYSHOW",
+   "Entertainment",
+   "any"
+  ],
+  [
+   "PVR",
+   "Entertainment",
+   "any"
+  ],
+  [
+   "INOX",
+   "Entertainment",
+   "any"
+  ],
+  [
+   "STEAM",
+   "Entertainment",
+   "any"
+  ],
+  [
+   "PLAYSTATION",
+   "Entertainment",
+   "any"
+  ],
+  [
+   "TICKETMASTER",
+   "Entertainment",
+   "any"
+  ],
+  [
+   "AMAZON",
+   "Shopping",
+   "any"
+  ],
+  [
+   "AMZN",
+   "Shopping",
+   "any"
+  ],
+  [
+   "FLIPKART",
+   "Shopping",
+   "any"
+  ],
+  [
+   "MYNTRA",
+   "Shopping",
+   "any"
+  ],
+  [
+   "AJIO",
+   "Shopping",
+   "any"
+  ],
+  [
+   "NYKAA",
+   "Personal Care",
+   "any"
+  ],
+  [
+   "CROMA",
+   "Shopping",
+   "any"
+  ],
+  [
+   "RELIANCE DIGITAL",
+   "Shopping",
+   "any"
+  ],
+  [
+   "IKEA",
+   "Shopping",
+   "any"
+  ],
+  [
+   "DECATHLON",
+   "Shopping",
+   "any"
+  ],
+  [
+   "TARGET",
+   "Shopping",
+   "any"
+  ],
+  [
+   "WALMART",
+   "Shopping",
+   "any"
+  ],
+  [
+   "BEST BUY",
+   "Shopping",
+   "any"
+  ],
+  [
+   "EBAY",
+   "Shopping",
+   "any"
+  ],
+  [
+   "ETSY",
+   "Shopping",
+   "any"
+  ],
+  [
+   "HOME DEPOT",
+   "Shopping",
+   "any"
+  ],
+  [
+   "SALON",
+   "Personal Care",
+   "any"
+  ],
+  [
+   "URBAN COMPANY",
+   "Personal Care",
+   "any"
+  ],
+  [
+   "SPA",
+   "Personal Care",
+   "out"
+  ],
+  [
+   "DONATION",
+   "Gifts & Donations",
+   "out"
+  ],
+  [
+   "CHARITY",
+   "Gifts & Donations",
+   "out"
+  ],
+  [
+   "GIVEINDIA",
+   "Gifts & Donations",
+   "out"
+  ],
+  [
+   "INCOME TAX",
+   "Taxes",
+   "out"
+  ],
+  [
+   "ADVANCE TAX",
+   "Taxes",
+   "out"
+  ],
+  [
+   "IRS",
+   "Taxes",
+   "out"
+  ],
+  [
+   "TDS",
+   "Taxes",
+   "out"
+  ],
+  [
+   "ATM",
+   "Cash",
+   "out"
+  ],
+  [
+   "CASH WDL",
+   "Cash",
+   "out"
+  ],
+  [
+   "CASH WITHDRAWAL",
+   "Cash",
+   "out"
+  ],
+  [
+   "CULTFIT",
+   "Health",
+   "any"
+  ],
+  [
+   "CUREFIT",
+   "Health",
+   "any"
+  ],
+  [
+   "STAR HEALTH",
+   "Insurance",
+   "out"
+  ],
+  [
+   "NIVA BUPA",
+   "Insurance",
+   "out"
+  ],
+  [
+   "CARE HEALTH",
+   "Insurance",
+   "out"
+  ],
+  [
+   "ICICI LOMBARD",
+   "Insurance",
+   "out"
+  ],
+  [
+   "BAJAJ ALLIANZ",
+   "Insurance",
+   "out"
+  ],
+  [
+   "TATA AIG",
+   "Insurance",
+   "out"
+  ],
+  [
+   "HDFC ERGO",
+   "Insurance",
+   "out"
+  ],
+  [
+   "MAX LIFE",
+   "Insurance",
+   "out"
+  ],
+  [
+   "RD INSTALLMENT",
+   "Investments",
+   "out"
+  ],
+  [
+   "RD INSTAL",
+   "Investments",
+   "out"
+  ],
+  [
+   "ICCL",
+   "Investments",
+   "out"
+  ],
+  [
+   "INDIAN CLEARING",
+   "Investments",
+   "out"
+  ],
+  [
+   "ATW",
+   "Cash",
+   "out"
+  ],
+  [
+   "NWD",
+   "Cash",
+   "out"
+  ],
+  [
+   "EAW",
+   "Cash",
+   "out"
+  ],
+  [
+   "SHELL INDIA",
+   "Fuel",
+   "any"
+  ],
+  [
+   "NAYARA",
+   "Fuel",
+   "any"
+  ],
+  [
+   "LINKEDIN PREMIUM",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "PAYTM MONEY",
+   "Investments",
+   "any"
+  ],
+  [
+   "TAXI",
+   "Transport",
+   "any"
+  ],
+  [
+   "CAB",
+   "Transport",
+   "any"
+  ],
+  [
+   "GRAB",
+   "Transport",
+   "any"
+  ],
+  [
+   "CAREEM",
+   "Transport",
+   "any"
+  ],
+  [
+   "TRANSPORT",
+   "Transport",
+   "any"
+  ],
+  [
+   "SUPERMARKET",
+   "Groceries",
+   "any"
+  ],
+  [
+   "FAIRPRICE",
+   "Groceries",
+   "any"
+  ],
+  [
+   "WAITROSE",
+   "Groceries",
+   "any"
+  ],
+  [
+   "CARREFOUR",
+   "Groceries",
+   "any"
+  ],
+  [
+   "LULU",
+   "Groceries",
+   "any"
+  ],
+  [
+   "SPINNEYS",
+   "Groceries",
+   "any"
+  ],
+  [
+   "COLD STORAGE",
+   "Groceries",
+   "any"
+  ],
+  [
+   "KEETA",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "TALABAT",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "DELIVEROO",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "FOODPANDA",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "OSTERIA",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "BISTRO",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "TRATTORIA",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "WINE",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "BAKERY",
+   "Dining & Delivery",
+   "any"
+  ],
+  [
+   "TELECOM",
+   "Utilities",
+   "any"
+  ],
+  [
+   "SIMBA",
+   "Utilities",
+   "any"
+  ],
+  [
+   "SUBSCRIPTION",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "TRAVEL ON SCAPIA",
+   "Travel",
+   "any"
+  ],
+  [
+   "CLEARTRIP",
+   "Travel",
+   "any"
+  ],
+  [
+   "SKYSCANNER",
+   "Travel",
+   "any"
+  ],
+  [
+   "NOON",
+   "Shopping",
+   "any"
+  ],
+  [
+   "TAX FREE",
+   "Shopping",
+   "in"
+  ],
+  [
+   "TAXFREE",
+   "Shopping",
+   "in"
+  ],
+  [
+   "PLANETTAXFREE",
+   "Shopping",
+   "in"
+  ],
+  [
+   "NOUS RESEARCH",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "LINK.COM",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "UNIQLO",
+   "Shopping",
+   "out"
+  ],
+  [
+   "DAISO",
+   "Shopping",
+   "out"
+  ],
+  [
+   "WATSONS",
+   "Personal Care",
+   "out"
+  ],
+  [
+   "MUSTAFA",
+   "Shopping",
+   "out"
+  ],
+  [
+   "MRT",
+   "Transport",
+   "out"
+  ],
+  [
+   "FOREIGN TRANSACTION FEE",
+   "Fees & Interest",
+   "out"
+  ],
+  [
+   "INTERACTIVE BR",
+   "Investments",
+   "out"
+  ],
+  [
+   "LOUNGEONE",
+   "Travel",
+   "any"
+  ],
+  [
+   "APPLE MEDIA",
+   "Subscriptions",
+   "any"
+  ],
+  [
+   "DUTY FREE",
+   "Shopping",
+   "out"
+  ],
+  [
+   "TRAVEL RETAIL",
+   "Shopping",
+   "out"
+  ],
+  [
+   "EMI",
+   "Debt Payments",
+   "out"
+  ],
+  [
+   "LOAN",
+   "Debt Payments",
+   "out"
+  ]
+ ],
+ "transfer_patterns": [
+  "BILLDK\\w*(CARD|CRED)",
+  "\\bIB BILLPAY\\b",
+  "\\bCC ?BILL\\b",
+  "\\bBPPY CC\\b",
+  "\\bFD THROUGH\\b",
+  "\\bFD BOOK",
+  "\\bSWEEP ?(IN|OUT|TRF)",
+  "\\bBILL PAYMENT\\b",
+  "\\bTO OWN A/?C\\b"
+ ]
+}

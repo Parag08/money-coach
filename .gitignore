@@ -1,0 +1,10 @@
+# never commit real financial data
+*.db
+profile.json
+*.csv
+*.pdf
+*.xlsx
+money-review*.html
+.money-coach/
+__pycache__/
+.DS_Store

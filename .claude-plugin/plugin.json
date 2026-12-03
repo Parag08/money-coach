@@ -1,0 +1,10 @@
+{
+  "name": "money-coach",
+  "description": "Reads your bank and credit card statements locally, finds where the money goes, catches subscriptions and price rises, tracks your safety net and goals, and writes a monthly review with three actions sized in dollars.",
+  "version": "1.0.0",
+  "author": { "name": "Parag08", "url": "https://github.com/Parag08" },
+  "homepage": "https://parag08.github.io/money-coach/",
+  "repository": "https://github.com/Parag08/money-coach",
+  "license": "MIT",
+  "keywords": ["personal-finance", "budget", "money", "statements", "subscriptions", "savings", "local-first"]
+}

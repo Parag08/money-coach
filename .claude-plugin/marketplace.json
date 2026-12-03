@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "money-coach",
+  "description": "A personal finance coach that runs on your own computer, as a Claude Code skill.",
+  "owner": { "name": "Parag08", "url": "https://github.com/Parag08" },
+  "plugins": [
+    {
+      "name": "money-coach",
+      "description": "Reads your bank and credit card statements locally, finds where the money goes, catches subscriptions and price rises, tracks your safety net and goals, and writes a monthly review with three actions sized in dollars.",
+      "version": "1.0.0",
+      "source": "./",
+      "category": "productivity",
+      "tags": ["personal-finance", "budget", "money", "statements", "savings", "local-first"]
+    }
+  ]
+}
