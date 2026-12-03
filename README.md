@@ -92,7 +92,9 @@ Try it without real data first:
 python3 ~/.claude/skills/money-coach/scripts/make_sample.py --out ./money-coach-sample --country US
 ```
 
-That writes six months of fictional statements in different bank layouts. The [sample review](https://parag08.github.io/money-coach/) was made from them.
+That writes six months of fictional statements in different bank layouts. The [sample review](https://parag08.github.io/money-coach/) was made from them. To rebuild it after changing the report template, run `python3 docs/build_sample.py`.
+
+The review is one self-contained HTML file: inline CSS, no scripts, fonts or network requests. It follows your system's light or dark theme and prints cleanly to PDF on A4 or Letter.
 
 ## How it works
 

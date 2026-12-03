@@ -1,43 +1,104 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Money review 2026-11</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#76736b;--line:#e7e4dc;--acc:#2f6f5e;--warn:#c2552d;--soft:#d9e8e2}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:40px 28px 56px}
-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:22px}
-h1{font:600 30px/1.1 Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.01em}
-.meta{color:var(--mute);font-size:13px}h3{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
-.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.kl{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.kv{font-size:26px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
-.ks{font-size:12px;color:var(--mute)}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}
-.row{display:grid;grid-template-columns:130px 1fr 92px 70px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
-.bar{position:relative;height:10px;background:#f0eee8;border-radius:6px}.fill{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:6px}
-.fill.up{background:var(--warn)}.avg{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
-.cv{text-align:right;font-variant-numeric:tabular-nums}.cd{text-align:right;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}.cd.up{color:var(--warn);font-weight:600}
-ul{margin:0;padding:0;list-style:none}.card li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.card li:last-child{border:0}
-.tag{background:#fbe6dc;color:var(--warn);font-size:11px;padding:1px 6px;border-radius:8px}
-.stack>*+*{margin-top:14px}.big{font-size:24px;font-weight:650}
-.gbar{height:8px;background:#f0eee8;border-radius:6px;margin:8px 0 4px;overflow:hidden}.gbar span{display:block;height:100%;background:var(--acc)}
-.gt{display:flex;justify-content:space-between;font-size:14px}.gs{font-size:12px;color:var(--mute)}.goal+.goal{margin-top:12px}
-.ok{color:var(--acc)}.bad{color:var(--warn)}
-.actions{margin-top:14px;background:var(--ink);color:#fff;border-radius:14px;padding:18px 22px}.actions h3{color:#bdb9ae}
-.actions ol{margin:0;padding-left:20px}.actions li{padding:4px 0;font-size:15px}
-.trend{display:flex;gap:14px;align-items:flex-end;height:110px}.hcol{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
-.hbars{flex:1;display:flex;gap:4px;align-items:flex-end;width:100%;justify-content:center}.hbars span{width:16px;border-radius:4px 4px 0 0}
-.hi{background:var(--soft)}.hs{background:var(--acc)}.hl{font-size:11px;color:var(--mute);margin-top:4px}
-.legend{font-size:11px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
-footer{margin-top:18px;font-size:12px;color:var(--mute)}
-.card ul.sig li{display:block;font-size:13px;line-height:1.4}.card ul.sig li.note{color:var(--mute)}
-@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.row{grid-template-columns:100px 1fr 80px}.cd{display:none}}
-</style></head><body><div style="background:#fff4d6;border:1px solid #e8d49a;color:#5a4a12;padding:10px 14px;border-radius:10px;font:14px/1.4 -apple-system,system-ui,sans-serif;max-width:1000px;margin:16px auto 0">Sample report with made-up numbers, generated from the fictional statements in <code>make_sample.py</code>. <a href="https://github.com/Parag08/money-coach">Get the skill on GitHub</a>.</div><div class="wrap">
-<header><h1>Money review · November 2026</h1>
-<div class="meta">compared with 2026-08, 2026-09, 2026-10</div></header>
-<div class="kpis"><div class="kpi"><div class="kl">Income</div><div class="kv">$6,200</div><div class="ks"></div></div><div class="kpi"><div class="kl">Spent</div><div class="kv">$5,503</div><div class="ks">avg $3,911</div></div><div class="kpi"><div class="kl">Saved</div><div class="kv">$697</div><div class="ks">incl. $600 invested</div></div><div class="kpi"><div class="kl">Savings rate</div><div class="kv">11%</div><div class="ks">avg 37%</div></div></div>
-<div class="grid"><div class="card"><h3>Where it went <span style="text-transform:none;letter-spacing:0">· line = previous average</span></h3><div class="row"><div class="cn">Housing</div><div class="bar"><span class="fill " style="width:100.0%"></span><span class="avg" style="left:100.0%" title="previous average"></span></div><div class="cv">$2,150</div><div class="cd ">$0</div></div><div class="row"><div class="cn">Shopping</div><div class="bar"><span class="fill up" style="width:83.1%"></span><span class="avg" style="left:21.1%" title="previous average"></span></div><div class="cv">$1,787</div><div class="cd up">+$1,333</div></div><div class="row"><div class="cn">Dining &amp; Delivery</div><div class="bar"><span class="fill up" style="width:25.6%"></span><span class="avg" style="left:13.3%" title="previous average"></span></div><div class="cv">$551</div><div class="cd up">+$266</div></div><div class="row"><div class="cn">Groceries</div><div class="bar"><span class="fill " style="width:16.3%"></span><span class="avg" style="left:15.8%" title="previous average"></span></div><div class="cv">$350</div><div class="cd ">+$10</div></div><div class="row"><div class="cn">Utilities</div><div class="bar"><span class="fill " style="width:8.4%"></span><span class="avg" style="left:8.7%" title="previous average"></span></div><div class="cv">$181</div><div class="cd ">-$7</div></div><div class="row"><div class="cn">Insurance</div><div class="bar"><span class="fill " style="width:6.6%"></span><span class="avg" style="left:6.6%" title="previous average"></span></div><div class="cv">$142</div><div class="cd ">$0</div></div><div class="row"><div class="cn">Fuel</div><div class="bar"><span class="fill " style="width:6.1%"></span><span class="avg" style="left:7.1%" title="previous average"></span></div><div class="cv">$132</div><div class="cd ">-$20</div></div><div class="row"><div class="cn">Transport</div><div class="bar"><span class="fill " style="width:5.5%"></span><span class="avg" style="left:5.4%" title="previous average"></span></div><div class="cv">$117</div><div class="cd ">$0</div></div><div class="row"><div class="cn">Health</div><div class="bar"><span class="fill " style="width:2.8%"></span><span class="avg" style="left:2.4%" title="previous average"></span></div><div class="cv">$60</div><div class="cd ">+$8</div></div><div class="row"><div class="cn">Subscriptions</div><div class="bar"><span class="fill " style="width:1.5%"></span><span class="avg" style="left:1.4%" title="previous average"></span></div><div class="cv">$31</div><div class="cd ">$0</div></div></div>
-<div class="stack"><div class="card"><h3>Recurring · $2,530/mo</h3><ul><li><span>Rent Oakwood</span><span>$2,150</span></li><li><span>Geico Insurance</span><span>$142</span></li><li><span>PG&amp;E Web</span><span>$101</span></li><li><span>Comcast Xfinity</span><span>$80</span></li><li><span>Planet Fitness</span><span>$25</span></li><li><span>Netflix</span><span>$15</span></li><li><span>Spotify USA</span><span>$13 <b class="tag">+8.3%</b></span></li><li><span>Google One</span><span>$3</span></li></ul></div>
-<div class="card"><h3>Safety net</h3><div class="big">5.5 months</div><div class="gbar"><span style="width:92%"></span></div><div class="gs">$17,300 liquid vs $3,139/mo essentials · target 6</div></div><div class="card"><h3>Goals</h3><div class="goal"><div class="gt"><span>Japan trip</span><span>30.0%</span></div><div class="gbar"><span style="width:30.0%"></span></div><div class="gs">needs $467/mo until 2027-09 · <b class="bad">behind</b></div></div></div>
-<div class="card"><h3>What I noticed</h3><ul class="sig"><li class="">Dining &amp; Delivery $551.06 vs $285 average</li><li class="">One-off: BEST BUY $1,299.99 on 2026-11-18 (Shopping, first purchase there)</li><li class="">Savings rate 11% vs 37% average (one-offs explain part of it)</li><li class="">SPOTIFY USA went up 8.3% ($11.99 -&gt; $12.99)</li><li class="">Japan trip: needs $467/month, plan is $400</li></ul></div>
-<div class="card"><h3>Income vs spending</h3><div class="trend"><div class="hcol"><div class="hbars"><span class="hi" style="height:100%"></span><span class="hs" style="height:64%"></span></div><div class="hl">08/26</div></div><div class="hcol"><div class="hbars"><span class="hi" style="height:100%"></span><span class="hs" style="height:64%"></span></div><div class="hl">09/26</div></div><div class="hcol"><div class="hbars"><span class="hi" style="height:100%"></span><span class="hs" style="height:62%"></span></div><div class="hl">10/26</div></div><div class="hcol"><div class="hbars"><span class="hi" style="height:100%"></span><span class="hs" style="height:89%"></span></div><div class="hl">11/26</div></div></div><div class="legend"><i style="background:var(--soft)"></i>income<i style="background:var(--acc)"></i>spending</div></div></div></div>
-<div class="actions"><h3>This month, do three things</h3><ol><li>Cap food delivery at $350 this month: it hit $551 vs a $285 average, so the cap frees about $200.</li><li>Rebuild the safety net: it covers 5.5 months of essentials. $1,534 more reaches 6 months, about 4 months at $400.</li><li>The Japan trip needs $467 a month to land by Sept 2027; at $400 it slips to Nov. Move $67 of the dining savings into it.</li></ol></div>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Money review – November 2026</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Monthly money review for November 2026, generated locally by money-coach.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f6f5e'/%3E%3Crect x='7' y='16' width='4' height='9' rx='1' fill='%23fff'/%3E%3Crect x='14' y='10' width='4' height='15' rx='1' fill='%23fff'/%3E%3Crect x='21' y='6' width='4' height='19' rx='1' fill='%23fff'/%3E%3C/svg%3E"><style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#6b675f;--line:#e7e4dc;--track:#efece5;--acc:#2f6f5e;--warn:#c2552d;
+--soft:#cfe2da;--oneoff:#8a8579;--actbg:#1d1d1b;--acttx:#fff;--actmute:#cfcbc1;--tagbg:#fbe6dc}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#22221f;--ink:#ecebe6;--mute:#a9a59c;--line:#363530;--track:#2f2e2a;
+--acc:#6fb79f;--warn:#e07a52;--soft:#2f4a41;--oneoff:#9c978b;--actbg:#2b3a35;--acttx:#f3f1ea;--actmute:#c9d6d0;--tagbg:#3a2a22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:36px 28px 48px}
+.sample{background:#fff4d6;border:1px solid #e8d49a;color:#4f4110;padding:10px 14px;border-radius:12px;font-size:14px;margin-bottom:20px}
+.sample a{color:inherit}
+@media (prefers-color-scheme:dark){.sample{background:#3a331c;border-color:#5c5128;color:#f1e6c2}}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px 20px;flex-wrap:wrap}
+h1{font:600 31px/1.15 Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.01em}
+.meta{color:var(--mute);font-size:14px;margin:0}
+.lede{font-size:18px;line-height:1.45;margin:10px 0 22px;max-width:46em}
+h2{margin:0 0 12px;font-size:13px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+h2 .sub{text-transform:none;letter-spacing:0;font-weight:500}
+h3{margin:16px 0 6px;font-size:14px;font-weight:600}
+ul,ol{margin:0;padding:0}ul{list-style:none}
+.card,.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi h2{margin:0}.kv{font-size:27px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+.ks{font-size:13px;color:var(--mute);min-height:1.5em}
+.good{color:var(--acc);font-weight:600}.bad{color:var(--warn);font-weight:600}
+.actions{background:var(--actbg);color:var(--acttx);border-radius:14px;padding:18px 22px;margin:14px 0}
+.actions h2{color:var(--actmute)}.actions ol{padding-left:22px}.actions li{padding:3px 0;font-size:16px}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
+.stack>*+*{margin-top:14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:0 0 4px}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:3px}
+.sw.now{background:var(--acc)}.sw.over{background:var(--warn)}.sw.one{background:repeating-linear-gradient(135deg,var(--oneoff) 0 2px,transparent 2px 5px);border:1px solid var(--oneoff)}
+.sw.avg{width:3px;height:14px;border-radius:1px;background:var(--ink)}.sw.saved{background:var(--soft)}
+.cats li{display:grid;grid-template-columns:150px 1fr 96px 92px;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.cn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{position:relative;height:12px;background:var(--track);border-radius:6px}
+.seg{position:absolute;top:0;bottom:0;border-radius:6px}
+.seg.now{left:0;background:var(--acc)}.seg.over{background:var(--warn)}
+.seg.one{background:repeating-linear-gradient(135deg,var(--oneoff) 0 2px,transparent 2px 5px);border:1px solid var(--oneoff);border-radius:0 6px 6px 0}
+.mark{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--ink);border-radius:1px;box-shadow:0 0 0 1px var(--card)}
+.amt{text-align:right;font-variant-numeric:tabular-nums}
+.cd{text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd.bad{color:var(--warn)}
+.months li{display:grid;grid-template-columns:44px 1fr 150px;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.months li.cur .ml{font-weight:700}.months .bar{height:14px}
+.months li:not(.cur) .seg{opacity:.55}
+.mv{text-align:right;font-size:13px;color:var(--mute);line-height:1.3;font-variant-numeric:tabular-nums}
+.months li.cur .mv{color:var(--ink)}
+.rows li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rows li:last-child{border:0}.rows .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{background:var(--tagbg);color:var(--warn);font-size:13px;font-weight:600;padding:1px 7px;border-radius:9px;margin-left:6px}
+.sig li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.sig li:last-child{border:0}
+.sig li.note{color:var(--mute)}
+.big{font-size:26px;font-weight:650}.big small{font-size:15px;font-weight:500;color:var(--mute)}
+.gauge{position:relative;height:12px;background:var(--track);border-radius:6px;margin:12px 0 22px}
+.gauge .seg{left:0}.gauge .tick{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.gauge .tl{position:absolute;top:16px;transform:translateX(-50%);font-size:13px;color:var(--mute);white-space:nowrap}
+.fine{font-size:13px;color:var(--mute);margin:4px 0 0}
+.gt{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.goal+.goal{margin-top:16px}.goal .gauge{margin:8px 0 6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{margin-top:18px;font-size:13px;color:var(--mute)}
+@media screen and (max-width:760px){
+.wrap{padding:22px 16px 36px}header{display:block}h1{font-size:26px}.meta{margin-top:4px}.lede{font-size:16px}
+.kpis{grid-template-columns:repeat(2,1fr);gap:10px}.kpi{padding:14px}.kv{font-size:22px}
+.grid{grid-template-columns:1fr}
+.cats li{grid-template-columns:1fr 84px;grid-template-areas:"n a" "b d";gap:4px 12px}
+.cats .cn{grid-area:n}.cats .bar{grid-area:b}.cats .amt{grid-area:a}.cats .cd{grid-area:d}
+.months li{grid-template-columns:40px 1fr;grid-template-areas:"m b" "m v";gap:4px 12px}
+.months .ml{grid-area:m}.months .bar{grid-area:b}.months .mv{grid-area:v;text-align:left}
+.actions{padding:16px 18px}.actions li{font-size:15px}}
+@media print{
+:root{--bg:#fff;--card:#fff;--actbg:#fff;--acttx:#1d1d1b;--actmute:#6b675f}
+body{font-size:13px}.wrap{max-width:none;padding:0}.grid{display:block}.stack>*+*,.grid>.stack+.stack{margin-top:10px}
+.lede{margin-bottom:12px}.actions{margin:10px 0}.card{padding:10px 16px}.cats li,.months li{padding:2px 0}
+.rows li,.sig li{padding:3px 0}h2{margin-bottom:6px}h3{margin:8px 0 2px}.kpi{padding:10px 14px}.kv{font-size:22px}
+.big{font-size:20px}.gauge{margin:8px 0 18px}footer{margin-top:8px}
+.grid>.stack+.stack{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.grid>.stack+.stack>*{margin-top:0}.grid>.stack+.stack>:first-child{grid-row:span 2}
+.card,.kpi,.actions{break-inside:avoid;box-shadow:none}.actions{border:2px solid #1d1d1b}
+.sample{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{margin:10mm}h1{font-size:26px}footer{font-size:13px}}
+</style></head><body><main class="wrap">
+<p class="sample">Sample report with made-up numbers, generated from the fictional statements in <code>make_sample.py</code>. <a href="https://github.com/Parag08/money-coach">Get the skill on GitHub</a>.</p>
+<header><h1>Money review · November 2026</h1><p class="meta">vs Aug–Oct average</p></header>
+<p class="lede">You saved 11% this month against your usual 37%, mostly because of one $1,300 purchase.</p>
+<section aria-label="Summary"><ul class="kpis"><li class="kpi"><h2>Income</h2><div class="kv">$6,200</div><div class="ks"><span aria-label="same as average">– same as avg</span></div></li><li class="kpi"><h2>Spent</h2><div class="kv">$5,503</div><div class="ks"><span class="bad"><span aria-hidden="true">▲</span><span class="sr">up </span> $1,592</span> vs avg</div></li><li class="kpi"><h2>Saved</h2><div class="kv">$697</div><div class="ks">incl. $600 invested</div></li><li class="kpi"><h2>Savings rate</h2><div class="kv">11%</div><div class="ks"><span class="bad"><span aria-hidden="true">▼</span><span class="sr">down </span> 26 pts</span> vs avg</div></li></ul></section>
+<section class="actions"><h2>This month, do three things</h2><ol><li>Cap food delivery at $350 this month: it hit $551 vs a $285 average, so the cap frees about $200.</li><li>Rebuild the safety net: it covers 5.5 months of essentials. $1,534 more reaches 6 months, about 4 months at $400.</li><li>The Japan trip needs $467 a month to land by Sept 2027; at $400 it slips to Nov. Move $67 of the dining savings into it.</li></ol></section>
+<div class="grid"><div class="stack">
+<section class="card"><h2>Where it went</h2><ul class="legend" aria-label="Legend"><li><i class="sw now"></i>this month</li><li><i class="sw over"></i>well over average</li><li><i class="sw avg"></i>previous average</li><li><i class="sw one"></i>one-off purchase</li></ul><h3>Flexible spending</h3><ul class="cats"><li><span class="cn">Shopping</span><span class="bar" role="img" aria-label="Shopping: $1,787 this month, including a $1,300 one-off; previous average $454"><span class="seg now" style="width:27.3%"></span><span class="seg one" style="left:27.3%;width:72.7%"></span><span class="mark" style="left:25.4%"></span></span><span class="amt">$1,787</span><span class="cd"><span aria-hidden="true">▲</span><span class="sr">up </span> $1,333</span></li><li><span class="cn">Dining &amp; Delivery</span><span class="bar" role="img" aria-label="Dining &amp; Delivery: $551 this month; previous average $285; habits well over average"><span class="seg now over" style="width:30.8%"></span><span class="mark" style="left:15.9%"></span></span><span class="amt">$551</span><span class="cd bad"><span aria-hidden="true">▲</span><span class="sr">up </span> $266</span></li><li><span class="cn">Groceries</span><span class="bar" role="img" aria-label="Groceries: $350 this month; previous average $340"><span class="seg now" style="width:19.6%"></span><span class="mark" style="left:19.0%"></span></span><span class="amt">$350</span><span class="cd"><span aria-hidden="true">▲</span><span class="sr">up </span> $10</span></li><li><span class="cn">Fuel</span><span class="bar" role="img" aria-label="Fuel: $132 this month; previous average $152"><span class="seg now" style="width:7.4%"></span><span class="mark" style="left:8.5%"></span></span><span class="amt">$132</span><span class="cd"><span aria-hidden="true">▼</span><span class="sr">down </span> $20</span></li><li><span class="cn">Transport</span><span class="bar" role="img" aria-label="Transport: $117 this month; previous average $117"><span class="seg now" style="width:6.6%"></span><span class="mark" style="left:6.5%"></span></span><span class="amt">$117</span><span class="cd">–<span class="sr"> no change</span></span></li><li><span class="cn">Health</span><span class="bar" role="img" aria-label="Health: $60 this month; previous average $52"><span class="seg now" style="width:3.3%"></span><span class="mark" style="left:2.9%"></span></span><span class="amt">$60</span><span class="cd"><span aria-hidden="true">▲</span><span class="sr">up </span> $8</span></li><li><span class="cn">Subscriptions</span><span class="bar" role="img" aria-label="Subscriptions: $31 this month; previous average $31"><span class="seg now" style="width:1.8%"></span><span class="mark" style="left:1.7%"></span></span><span class="amt">$31</span><span class="cd">–<span class="sr"> no change</span></span></li></ul><h3>Fixed costs</h3><ul class="cats"><li><span class="cn">Housing</span><span class="bar" role="img" aria-label="Housing: $2,150 this month; previous average $2,150"><span class="seg now" style="width:100.0%"></span><span class="mark" style="left:100.0%"></span></span><span class="amt">$2,150</span><span class="cd">–<span class="sr"> no change</span></span></li><li><span class="cn">Utilities</span><span class="bar" role="img" aria-label="Utilities: $181 this month; previous average $188"><span class="seg now" style="width:8.4%"></span><span class="mark" style="left:8.7%"></span></span><span class="amt">$181</span><span class="cd"><span aria-hidden="true">▼</span><span class="sr">down </span> $7</span></li><li><span class="cn">Insurance</span><span class="bar" role="img" aria-label="Insurance: $142 this month; previous average $142"><span class="seg now" style="width:6.6%"></span><span class="mark" style="left:6.6%"></span></span><span class="amt">$142</span><span class="cd">–<span class="sr"> no change</span></span></li></ul></section>
+<section class="card"><h2>Income vs spending</h2><ul class="legend" aria-label="Legend"><li><i class="sw now"></i>spent</li><li><i class="sw saved"></i>left over</li></ul><ul class="months"><li class=""><span class="ml">Aug</span><span class="bar" role="img" aria-label="August: income $6,200, spent $3,956"><span class="seg" style="left:0;width:100.0%;background:var(--soft)"></span><span class="seg now" style="width:63.8%"></span></span><span class="mv">$3,956 of $6,200<br>saved $2,244</span></li><li class=""><span class="ml">Sep</span><span class="bar" role="img" aria-label="September: income $6,200, spent $3,957"><span class="seg" style="left:0;width:100.0%;background:var(--soft)"></span><span class="seg now" style="width:63.8%"></span></span><span class="mv">$3,957 of $6,200<br>saved $2,243</span></li><li class=""><span class="ml">Oct</span><span class="bar" role="img" aria-label="October: income $6,200, spent $3,818"><span class="seg" style="left:0;width:100.0%;background:var(--soft)"></span><span class="seg now" style="width:61.6%"></span></span><span class="mv">$3,818 of $6,200<br>saved $2,382</span></li><li class="cur"><span class="ml">Nov</span><span class="bar" role="img" aria-label="November: income $6,200, spent $5,503"><span class="seg" style="left:0;width:100.0%;background:var(--soft)"></span><span class="seg now" style="width:88.8%"></span></span><span class="mv">$5,503 of $6,200<br>saved $697</span></li></ul></section>
+<section class="card"><h2>What I noticed</h2><ul class="sig"><li class="">One-off: Best Buy, $1,300 on 18 Nov, the first purchase there. It&#x27;s counted in shopping, but kept apart from your habits.</li><li class="">Spotify USA went up 8%: $12 → $13 a month.</li></ul></section>
+</div><div class="stack">
+<section class="card"><h2>Recurring <span class="sub">· $2,530/mo</span></h2><ul class="rows"><li><span>Rent Oakwood</span><span class="v">$2,150</span></li><li><span>Geico Insurance</span><span class="v">$142</span></li><li><span>PG&amp;E Web</span><span class="v">$101</span></li><li><span>Comcast Xfinity</span><span class="v">$80</span></li><li><span>Planet Fitness</span><span class="v">$25</span></li><li><span>Netflix</span><span class="v">$15</span></li><li><span>Spotify USA</span><span class="v">$13<span class="tag"><span aria-hidden="true">▲</span><span class="sr">price up </span> 8%</span></span></li><li><span>Google One</span><span class="v">$3</span></li></ul></section>
+<section class="card"><h2>Safety net</h2><div class="big">5.5 months <small>of essentials</small></div><div class="gauge" role="img" aria-label="5.5 of 6 months target"><span class="seg now" style="width:73.3%"></span><span class="tick" style="left:80.0%"></span><span class="tl" style="left:80.0%">6-month target</span></div><p class="fine" style="color:var(--ink)"><span class="bad"><span aria-hidden="true">▼</span> 0.5 months short</span>, $1,534 to go</p><p class="fine">$17,300 set aside · essentials $3,139 a month</p></section>
+<section class="card"><h2>Goals</h2><div class="goal"><div class="gt"><span>Japan trip</span><span>30%</span></div><div class="gauge" role="img" aria-label="Japan trip: 30% saved"><span class="seg now" style="width:30%"></span></div><p class="fine">$1,800 of $6,000 · by September 2027</p><p class="fine" style="color:var(--ink)"><span class="bad"><span aria-hidden="true">▼</span> $67/mo short</span> (needs $467, you put in $400)</p></div></section>
+</div></div>
 <footer>Generated locally by money-coach from your own statements. Nothing left this computer. Education, not investment or tax advice.</footer>
-</div></body></html>
+</main></body></html>

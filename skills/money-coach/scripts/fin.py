@@ -187,11 +187,14 @@ def merchant_key(desc):
     return key or re.sub(r"\s+", " ", desc.upper()).strip()[:24]
 
 
-def nice_name(key):
-    """'SPOTIFY USA' -> 'Spotify USA', 'PG&E WEB' -> 'PG&E Web': short tokens and ones with '&' stay upper case."""
-    return " ".join(t if (len(t) <= 3 and t.isalpha() and t not in ("THE", "AND", "WEB", "ONE", "PAY")) or "&" in t
-                    else t.capitalize() for t in key.split())
+ACRONYMS = {"USA", "UK", "UAE", "US", "ATM", "AWS", "CVS", "IRA", "HSA", "BP", "KFC", "HBO", "NYC", "LLC", "QR", "GST",
+            "EMI", "UPI", "SBI", "DBS", "UOB", "ICICI", "HDFC", "LIC", "IBM", "TJX", "AT&T", "PG&E", "H&M", "AMC", "DMV"}
 
+
+def nice_name(key):
+    """'SPOTIFY USA' -> 'Spotify USA', 'BEST BUY' -> 'Best Buy': known acronyms, '&' names and vowel-less tokens stay upper case."""
+    return " ".join(t if t in ACRONYMS or "&" in t or not re.search(r"[AEIOUY]", t) else t.capitalize()
+                    for t in key.split())
 
 def kw_regex(kw):
     """Whole-word match; keywords of 5+ letters may also start a longer token ("AIRBNBBENGALURU")."""
@@ -1037,6 +1040,9 @@ def latest_balances(con, upto=None):
     return con.execute(q, (upto,) if upto else ()).fetchall()
 
 
+FIXED_CATEGORIES = ["Housing", "Insurance", "Utilities", "Debt Payments", "Taxes", "Education"]
+
+
 def balances_for(con, cutoff):
     """Latest balance per account on or before cutoff; an account first recorded later uses that first record."""
     got = {b["account"]: b for b in latest_balances(con, upto=cutoff)}
@@ -1092,6 +1098,7 @@ def goal_status(goal, monthly_saving, from_ym):
         eta = add_months(from_ym, k) if k < 600 else "never at this rate"
     return {"name": goal["name"], "target": target, "saved": saved, "by": goal["by"], "months_left": n,
             "required_monthly": round(need), "planned_monthly": alloc, "status": status, "eta_at_planned": eta,
+            "shortfall_monthly": max(0, round(need) - round(alloc)) if alloc is not None else None,
             "progress_pct": round(100 * saved / target, 1) if target else None}
 
 
@@ -1170,6 +1177,34 @@ def pick_month(con, requested):
     return ym, ms, note
 
 
+def make_headline(cur, avg_rate, avg_spending, signals, sym):
+    """One plain sentence: was the month good or bad, and the main reason."""
+    W = lambda c: money_whole(c, sym)
+    if not cur["income"]:
+        return (f"You spent {W(cur['spending'])} this month. Your income isn't in these statements, "
+                "so there's no savings rate yet.")
+    rate = cur["savings_rate"]
+    if rate is None:
+        return f"You spent {W(cur['spending'])} this month."
+    if avg_rate is None:
+        return f"You saved {rate:.0%} of your income this month."
+    if rate >= avg_rate - 0.02:
+        word = "better than" if rate > avg_rate + 0.02 else "in line with"
+        return f"You saved {rate:.0%} this month, {word} your usual {avg_rate:.0%}."
+    s = f"You saved {rate:.0%} this month against your usual {avg_rate:.0%}"
+    extra = cur["spending"] - avg_spending if avg_spending is not None else 0
+    one_offs = sorted([x for x in signals if x["type"] == "one_off"], key=lambda x: -x["amount"])
+    ups = sorted([x for x in signals if x["type"] in ("category_up", "creep")],
+                 key=lambda x: -(x.get("delta") or (x["series"][-1] - x["series"][0] if x.get("series") else 0)))
+    if one_offs and extra > 0:
+        o = one_offs[0]
+        how = "mostly" if o["amount"] >= 0.5 * extra else "partly"
+        return s + f", {how} because of one {W(o['amount'])} purchase."
+    if ups:
+        return s + f", mostly because {ups[0]['category'].lower()} went up."
+    return s + "."
+
+
 def build_report(con, p, ym, ms, note):
     sym = p["currency_symbol"]
     cur = month_summary(con, ym)
@@ -1212,11 +1247,12 @@ def build_report(con, p, ym, ms, note):
                     and 0 <= (date.fromisoformat(rf["date"]) - date.fromisoformat(t["date"])).days <= 7):
                 reversed_ids.add(t["id"])
                 reversal_notes.append((f"{t['merchant']} {money_whole(-t['amount_cents'], sym)} on {t['date']} "
-                                       f"was refunded on {rf['date']}", -t["amount_cents"]))
+                                       f"was refunded on {rf['date']}", -t["amount_cents"],
+                                       {"merchant": t["merchant"], "date": t["date"], "refund_date": rf["date"]}))
                 break
-    for n, amt in reversal_notes:
+    for n, amt, info in reversal_notes:
         if amt >= 100 * 100:  # skip card-verification pennies
-            signals.append({"type": "reversed", "text": f"Cancelled out: {n}"})
+            signals.append({"type": "reversed", "amount": amt, **info, "text": f"Cancelled out: {n}"})
     one_offs = {}
     for t in txs:
         if t["id"] in reversed_ids:
@@ -1241,7 +1277,8 @@ def build_report(con, p, ym, ms, note):
         cats.append({"category": c, "amount": now, "avg_prev": avg, "delta": delta,
                      "one_off": one_off_by_cat.get(c, 0),
                      "share_of_income": round(now / income_ref, 3) if income_ref else None,
-                     "essential": c in p["essential_categories"]})
+                     "essential": c in p["essential_categories"],
+                     "fixed": c in p.get("fixed_categories", FIXED_CATEGORIES)})
         floor = max(0.02 * income_ref, 100 * 100) if income_ref else 100 * 100
         habit_now = now - one_off_by_cat.get(c, 0)
         series = [hist[m]["by_category"].get(c, 0) for m in hist_months][-4:]
@@ -1296,7 +1333,7 @@ def build_report(con, p, ym, ms, note):
     for r in rec:
         if r["price_increase"]:
             pi = r["price_increase"]
-            signals.append({"type": "price_increase", "merchant": r["merchant"],
+            signals.append({"type": "price_increase", "merchant": r["merchant"], "from": pi["from"], "to": pi["to"], "pct": pi["pct"],
                             "text": f"{r['merchant']} went up {pi['pct']}% ({money(pi['from'], sym)} -> {money(pi['to'], sym)})"})
     rec_total = sum(r["monthly_cost"] for r in rec)
 
@@ -1338,8 +1375,13 @@ def build_report(con, p, ym, ms, note):
             signals.append({"type": "note", "text": "Essentials look incomplete (no rent, housing or EMIs in these statements), "
                                                     "so the safety net can't be sized in months yet. Add the account rent is paid from, "
                                                     "or set monthly_essentials in the profile."})
+        if emergency["months_covered"] is not None:
+            tgt = p.get("emergency_target_months", 6)
+            emergency["target_months"] = tgt
+            emergency["gap"] = max(0, tgt * emergency["essential_monthly"] - liquid)
+            emergency["months_short"] = round(max(0.0, tgt - emergency["months_covered"]), 1)
         if emergency["months_covered"] is not None and emergency["months_covered"] < 3:
-            signals.append({"type": "emergency_low", "text": f"Emergency fund covers {emergency['months_covered']} months of essentials"})
+            signals.append({"type": "emergency_low", "months": emergency["months_covered"], "text": f"Emergency fund covers {emergency['months_covered']} months of essentials"})
     assets = sum(b["amount_cents"] for b in bals if b["kind"] == "asset")
     liabilities = sum(b["amount_cents"] for b in bals if b["kind"] == "liability")
 
@@ -1362,10 +1404,20 @@ def build_report(con, p, ym, ms, note):
     if unc[0]:
         signals.append({"type": "uncategorized", "text": f"{unc[0]} transactions still uncategorized ({money(unc[1], sym)})"})
 
+    b_inc = avg_cents(b["income"] for b in base) if base else None
+    b_sp = avg_cents(b["spending"] for b in base) if base else None
+    b_rates = [b["savings_rate"] for b in base if b["savings_rate"] is not None]
+    b_rate = statistics.mean(b_rates) if b_rates else None
+    vs_avg = {"income": cur["income"] - b_inc if b_inc is not None else None,
+              "spending": cur["spending"] - b_sp if b_sp is not None else None,
+              "savings_rate_pts": round(100 * (cur["savings_rate"] - b_rate)) if b_rate is not None and cur["savings_rate"] is not None else None}
+    headline = make_headline(cur, b_rate, b_sp, signals, sym)
+
     previous_actions = [dict(x) for x in con.execute(
         "SELECT id, month, text, status FROM actions WHERE month<? ORDER BY month DESC, id LIMIT 6", (ym,))]
     return {
         "month": ym, "currency": p["currency"], "currency_symbol": sym, "compared_with": prev,
+        "headline": headline, "vs_avg": vs_avg,
         "previous_actions": previous_actions,
         "summary": cur, "baseline": {"avg_income": avg_cents(b["income"] for b in base) if base else None,
                                      "avg_spending": avg_cents(b["spending"] for b in base) if base else None,
@@ -1433,111 +1485,352 @@ def render_markdown(r):
     return "\n".join(x for x in L if x is not None)
 
 
-def render_html(r, actions, path):
+REPORT_CSS = """
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#6b675f;--line:#e7e4dc;--track:#efece5;--acc:#2f6f5e;--warn:#c2552d;
+--soft:#cfe2da;--oneoff:#8a8579;--actbg:#1d1d1b;--acttx:#fff;--actmute:#cfcbc1;--tagbg:#fbe6dc}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#22221f;--ink:#ecebe6;--mute:#a9a59c;--line:#363530;--track:#2f2e2a;
+--acc:#6fb79f;--warn:#e07a52;--soft:#2f4a41;--oneoff:#9c978b;--actbg:#2b3a35;--acttx:#f3f1ea;--actmute:#c9d6d0;--tagbg:#3a2a22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:36px 28px 48px}
+.sample{background:#fff4d6;border:1px solid #e8d49a;color:#4f4110;padding:10px 14px;border-radius:12px;font-size:14px;margin-bottom:20px}
+.sample a{color:inherit}
+@media (prefers-color-scheme:dark){.sample{background:#3a331c;border-color:#5c5128;color:#f1e6c2}}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px 20px;flex-wrap:wrap}
+h1{font:600 31px/1.15 Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.01em}
+.meta{color:var(--mute);font-size:14px;margin:0}
+.lede{font-size:18px;line-height:1.45;margin:10px 0 22px;max-width:46em}
+h2{margin:0 0 12px;font-size:13px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+h2 .sub{text-transform:none;letter-spacing:0;font-weight:500}
+h3{margin:16px 0 6px;font-size:14px;font-weight:600}
+ul,ol{margin:0;padding:0}ul{list-style:none}
+.card,.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi h2{margin:0}.kv{font-size:27px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+.ks{font-size:13px;color:var(--mute);min-height:1.5em}
+.good{color:var(--acc);font-weight:600}.bad{color:var(--warn);font-weight:600}
+.actions{background:var(--actbg);color:var(--acttx);border-radius:14px;padding:18px 22px;margin:14px 0}
+.actions h2{color:var(--actmute)}.actions ol{padding-left:22px}.actions li{padding:3px 0;font-size:16px}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
+.stack>*+*{margin-top:14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:0 0 4px}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:3px}
+.sw.now{background:var(--acc)}.sw.over{background:var(--warn)}.sw.one{background:repeating-linear-gradient(135deg,var(--oneoff) 0 2px,transparent 2px 5px);border:1px solid var(--oneoff)}
+.sw.avg{width:3px;height:14px;border-radius:1px;background:var(--ink)}.sw.saved{background:var(--soft)}
+.cats li{display:grid;grid-template-columns:150px 1fr 96px 92px;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.cn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{position:relative;height:12px;background:var(--track);border-radius:6px}
+.seg{position:absolute;top:0;bottom:0;border-radius:6px}
+.seg.now{left:0;background:var(--acc)}.seg.over{background:var(--warn)}
+.seg.one{background:repeating-linear-gradient(135deg,var(--oneoff) 0 2px,transparent 2px 5px);border:1px solid var(--oneoff);border-radius:0 6px 6px 0}
+.mark{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--ink);border-radius:1px;box-shadow:0 0 0 1px var(--card)}
+.amt{text-align:right;font-variant-numeric:tabular-nums}
+.cd{text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd.bad{color:var(--warn)}
+.months li{display:grid;grid-template-columns:44px 1fr 150px;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.months li.cur .ml{font-weight:700}.months .bar{height:14px}
+.months li:not(.cur) .seg{opacity:.55}
+.mv{text-align:right;font-size:13px;color:var(--mute);line-height:1.3;font-variant-numeric:tabular-nums}
+.months li.cur .mv{color:var(--ink)}
+.rows li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rows li:last-child{border:0}.rows .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{background:var(--tagbg);color:var(--warn);font-size:13px;font-weight:600;padding:1px 7px;border-radius:9px;margin-left:6px}
+.sig li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.sig li:last-child{border:0}
+.sig li.note{color:var(--mute)}
+.big{font-size:26px;font-weight:650}.big small{font-size:15px;font-weight:500;color:var(--mute)}
+.gauge{position:relative;height:12px;background:var(--track);border-radius:6px;margin:12px 0 22px}
+.gauge .seg{left:0}.gauge .tick{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.gauge .tl{position:absolute;top:16px;transform:translateX(-50%);font-size:13px;color:var(--mute);white-space:nowrap}
+.fine{font-size:13px;color:var(--mute);margin:4px 0 0}
+.gt{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.goal+.goal{margin-top:16px}.goal .gauge{margin:8px 0 6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{margin-top:18px;font-size:13px;color:var(--mute)}
+@media screen and (max-width:760px){
+.wrap{padding:22px 16px 36px}header{display:block}h1{font-size:26px}.meta{margin-top:4px}.lede{font-size:16px}
+.kpis{grid-template-columns:repeat(2,1fr);gap:10px}.kpi{padding:14px}.kv{font-size:22px}
+.grid{grid-template-columns:1fr}
+.cats li{grid-template-columns:1fr 84px;grid-template-areas:"n a" "b d";gap:4px 12px}
+.cats .cn{grid-area:n}.cats .bar{grid-area:b}.cats .amt{grid-area:a}.cats .cd{grid-area:d}
+.months li{grid-template-columns:40px 1fr;grid-template-areas:"m b" "m v";gap:4px 12px}
+.months .ml{grid-area:m}.months .bar{grid-area:b}.months .mv{grid-area:v;text-align:left}
+.actions{padding:16px 18px}.actions li{font-size:15px}}
+@media print{
+:root{--bg:#fff;--card:#fff;--actbg:#fff;--acttx:#1d1d1b;--actmute:#6b675f}
+body{font-size:13px}.wrap{max-width:none;padding:0}.grid{display:block}.stack>*+*,.grid>.stack+.stack{margin-top:10px}
+.lede{margin-bottom:12px}.actions{margin:10px 0}.card{padding:10px 16px}.cats li,.months li{padding:2px 0}
+.rows li,.sig li{padding:3px 0}h2{margin-bottom:6px}h3{margin:8px 0 2px}.kpi{padding:10px 14px}.kv{font-size:22px}
+.big{font-size:20px}.gauge{margin:8px 0 18px}footer{margin-top:8px}
+.grid>.stack+.stack{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.grid>.stack+.stack>*{margin-top:0}.grid>.stack+.stack>:first-child{grid-row:span 2}
+.card,.kpi,.actions{break-inside:avoid;box-shadow:none}.actions{border:2px solid #1d1d1b}
+.sample{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{margin:10mm}h1{font-size:26px}footer{font-size:13px}}
+"""
+
+FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' "
+           "rx='7' fill='%232f6f5e'/%3E%3Crect x='7' y='16' width='4' height='9' rx='1' fill='%23fff'/%3E%3Crect x='14' "
+           "y='10' width='4' height='15' rx='1' fill='%23fff'/%3E%3Crect x='21' y='6' width='4' height='19' rx='1' "
+           "fill='%23fff'/%3E%3C/svg%3E")
+
+
+def _day(iso):
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%b')}"
+
+
+def _mon(ym, fmt="%b"):
+    return datetime.strptime(ym, "%Y-%m").strftime(fmt)
+
+
+def plain_signals(r, actions):
+    """'What I noticed' in the same plain voice as the actions; drops what the headline or an action already says."""
     sym = r["currency_symbol"]
-    M = lambda c, **k: money(int(round(c / 100.0)) * 100, sym, **k)
-    s = r["summary"]
+    W = lambda c: money_whole(c, sym)
+    out = []
+    for x in r["signals"]:
+        t, nums, note = x["type"], [], False
+        if t == "savings_rate_down":
+            continue                                    # the headline says it
+        if t == "category_up":
+            nums = [W(x["amount"]), W(x["avg_prev"])]
+            txt = f"{x['category']} came to {nums[0]}, against a usual {nums[1]}."
+        elif t == "creep":
+            nums = [W(v) for v in x["series"]]
+            txt = f"{x['category']} has gone up {len(x['series']) - 1} months in a row: " + " → ".join(nums) + "."
+        elif t == "one_off":
+            nums = [W(x["amount"])]
+            txt = (f"One-off: {nice_name(x['merchant'])}, {nums[0]} on {_day(x['date'])}"
+                   + (", the first purchase there" if "first purchase" in x["text"] else "")
+                   + f". It's counted in {x['category'].lower()}, but kept apart from your habits.")
+        elif t == "new_subscription":
+            nums = [W(x["amount"])]
+            txt = f"New subscription: {nice_name(x['merchant'])}, {nums[0]} a month."
+        elif t == "price_increase":
+            nums = [W(x["from"]), W(x["to"])]
+            txt = f"{nice_name(x['merchant'])} went up {round(x['pct'])}%: {nums[0]} → {nums[1]} a month."
+        elif t == "income_change":
+            nums = [W(x["from"]), W(x["to"])]
+            word = "up" if x["to"] > x["from"] else "down"
+            txt = f"Your regular pay is {word}: about {nums[0]} → {nums[1]} a month, bonuses aside."
+        elif t == "goal_behind":
+            g = next((g for g in r["goals"] if g["name"] == x["goal"]), None)
+            if not g:
+                continue
+            nums = [W(g["required_monthly"] * 100), W((g["planned_monthly"] or 0) * 100)]
+            txt = f"{g['name']} needs {nums[0]} a month; you're putting in {nums[1]}."
+        elif t == "reversed":
+            nums = [W(x["amount"])]
+            txt = (f"{nice_name(x['merchant'])} charged {nums[0]} on {_day(x['date'])} and refunded it on "
+                   f"{_day(x['refund_date'])}, so it's left out.")
+        elif t == "emergency_low":
+            txt = f"Your safety net covers {x['months']} months of essentials. Under 3 months is the first thing to fix."
+        elif t == "unseen_transfers":
+            nums = [W(x["amount"])]
+            txt = (f"{nums[0]} went to accounts or cards with no statement here. If one is a credit card bill, "
+                   "that card's spending is missing from this review.")
+        elif t == "net_refund":
+            txt = f"{x['category']}: refunds were bigger than purchases this month, probably for something bought earlier."
+        elif t == "uncategorized":
+            txt, note = x["text"].replace("still uncategorized", "still need a category") + ".", True
+        else:
+            txt = re.sub(r"\b(\d{4}-\d{2}-\d{2})\b", lambda mm: _day(mm.group(1)), x["text"]).rstrip(".") + "."
+            note = True
+        if nums and actions and all(any(n in a for a in actions) for n in nums):
+            continue                                    # an action already says this
+        out.append((txt, note))
+    return [o for o in out if not o[1]] + [o for o in out if o[1]]   # observations first, caveats after
+
+
+def render_html(r, actions, path, banner_html=""):
+    sym = r["currency_symbol"]
     esc = html.escape
-    def m(c):
-        return esc(M(c))
+    W = lambda c: money_whole(c, sym)
+    m = lambda c: esc(W(c))
+    s, b, va = r["summary"], r["baseline"], r.get("vs_avg") or {}
+    month_name = _mon(r["month"], "%B %Y")
+
+    def delta(v, good_when_up, unit="money", label="vs avg"):
+        if v is None:
+            return ""
+        if (unit == "money" and abs(v) < 100) or (unit == "pts" and v == 0):
+            return f'<span aria-label="same as average">– same as avg</span>'
+        up = v > 0
+        mag = m(abs(v)) if unit == "money" else f"{abs(v)} pts"
+        cls = "good" if up == good_when_up else "bad"
+        word = "up" if up else "down"
+        return (f'<span class="{cls}"><span aria-hidden="true">{"▲" if up else "▼"}</span>'
+                f'<span class="sr">{word} </span> {mag}</span> {label}')
+
+    def kpi(label, val, sub):
+        return f'<li class="kpi"><h2>{label}</h2><div class="kv">{val}</div><div class="ks">{sub or "&nbsp;"}</div></li>'
+
     rate = f"{s['savings_rate']:.0%}" if s["savings_rate"] is not None else "n/a"
-    b = r["baseline"]
-    def kpi(label, val, sub=""):
-        return f'<div class="kpi"><div class="kl">{label}</div><div class="kv">{val}</div><div class="ks">{sub}</div></div>'
-    sub_sp = f"avg {m(b['avg_spending'])}" if b["avg_spending"] is not None else ""
-    sub_rate = f"avg {b['avg_savings_rate']:.0%}" if b["avg_savings_rate"] is not None else ""
     if s["income"] > 0:
-        kpis_html = (kpi('Income', m(s['income']), "stated take-home" if s.get("income_source") == "profile" else "")
-                     + kpi('Spent', m(s['spending']), sub_sp)
-                     + kpi('Saved', m(s['saved']), f"incl. {m(s['invested'])} invested") + kpi('Savings rate', rate, sub_rate))
+        kpis = (kpi("Income", m(s["income"]),
+                    "stated take-home" if s.get("income_source") == "profile" else (delta(va.get("income"), True) or "this month"))
+                + kpi("Spent", m(s["spending"]), delta(va.get("spending"), False) or "no average yet")
+                + kpi("Saved", m(s["saved"]), f"incl. {m(s['invested'])} invested" if s["invested"] else "after spending")
+                + kpi("Savings rate", rate, delta(va.get("savings_rate_pts"), True, unit="pts") or "of income"))
     else:
         top = max(r["categories"], key=lambda c: c["amount"], default=None)
-        kpis_html = (kpi('Spent', m(s['spending']), sub_sp)
-                     + kpi('Biggest category', esc(top["category"]) if top else "-", m(top["amount"]) if top else "")
-                     + kpi('Recurring', m(r['recurring_monthly_total']), "per month")
-                     + kpi('Savings rate', "?", "income not in these statements"))
-    cats = [c for c in r["categories"] if c["amount"] > 0][:12]
-    mx = max([c["amount"] for c in cats] + [c["avg_prev"] or 0 for c in cats] + [1])
-    rows = []
-    for c in cats:
-        w = 100 * c["amount"] / mx
-        aw = 100 * (c["avg_prev"] or 0) / mx
-        d = c["delta"]
-        cls = "up" if d and d > 0 and c["avg_prev"] and c["amount"] > c["avg_prev"] * 1.25 else ""
-        dtxt = (esc(M(d, signed=True)) if d is not None else "")
-        rows.append(f'<div class="row"><div class="cn">{esc(c["category"])}</div><div class="bar">'
-                    f'<span class="fill {cls}" style="width:{w:.1f}%"></span>'
-                    + (f'<span class="avg" style="left:{aw:.1f}%" title="previous average"></span>' if c["avg_prev"] else "")
-                    + f'</div><div class="cv">{m(c["amount"])}</div><div class="cd {cls}">{dtxt}</div></div>')
-    rec = "".join(
-        f'<li><span>{esc(nice_name(x["merchant"]))}</span><span>{m(x["last_amount"])}'
-        + (f' <b class="tag">+{x["price_increase"]["pct"]}%</b>' if x["price_increase"] else "") + "</span></li>"
-        for x in r["recurring"])
-    goals = "".join(
-        f'<div class="goal"><div class="gt"><span>{esc(g["name"])}</span><span>{g["progress_pct"]}%</span></div>'
-        f'<div class="gbar"><span style="width:{min(100, g["progress_pct"] or 0)}%"></span></div>'
-        f'<div class="gs">needs {m(g["required_monthly"]*100)}/mo until {esc(g["by"])}'
-        + (f' · <b class="{"ok" if g["status"]=="on track" else "bad"}">{esc(g["status"])}</b>' if g["status"] else "")
-        + "</div></div>" for g in r["goals"])
-    ef = r["emergency_fund"]
-    ef_html = ""
-    if ef and ef["months_covered"] is not None:
-        pct = min(100, ef["months_covered"] / 6 * 100)
-        ef_html = (f'<div class="card"><h3>Safety net</h3><div class="big">{ef["months_covered"]} months</div>'
-                   f'<div class="gbar"><span style="width:{pct:.0f}%"></span></div>'
-                   f'<div class="gs">{m(ef["liquid"])} liquid vs {m(ef["essential_monthly"])}/mo essentials · target 6</div></div>')
-    acts = "".join(f"<li>{esc(a)}</li>" for a in actions)
-    sig_items = [x for x in r["signals"] if x["type"] != "note"] + [x for x in r["signals"] if x["type"] == "note"]
-    noticed = "".join(f'<li class="{"note" if x["type"] == "note" else ""}">{esc(x["text"])}</li>' for x in sig_items[:10])
+        kpis = (kpi("Spent", m(s["spending"]), delta(va.get("spending"), False) or "no average yet")
+                + kpi("Biggest category", esc(top["category"]) if top else "–", m(top["amount"]) if top else "")
+                + kpi("Recurring", m(r["recurring_monthly_total"]), "per month")
+                + kpi("Savings rate", "?", "income not in these statements"))
+
+    # ---- where it went: fixed and flexible, each on its own scale
+    def cat_rows(cats):
+        mx = max([c["amount"] for c in cats] + [c["avg_prev"] or 0 for c in cats] + [1])
+        rows = []
+        for c in cats:
+            one = max(0, min(c.get("one_off") or 0, c["amount"]))
+            habit = c["amount"] - one
+            avg = c["avg_prev"]
+            over = bool(avg) and habit > avg * 1.25
+            hw, ow = 100 * habit / mx, 100 * one / mx
+            d = c["delta"]
+            if d is None:
+                dt = '<span class="sr">no earlier month</span>'
+            elif abs(d) < 100:
+                dt = '–<span class="sr"> no change</span>'
+            else:
+                dt = (f'<span aria-hidden="true">{"▲" if d > 0 else "▼"}</span>'
+                      f'<span class="sr">{"up" if d > 0 else "down"} </span> {m(abs(d))}')
+            label = (f"{c['category']}: {W(c['amount'])} this month"
+                     + (f", including a {W(one)} one-off" if one else "")
+                     + (f"; previous average {W(avg)}" if avg is not None else "")
+                     + ("; habits well over average" if over else ""))
+            rows.append(
+                f'<li><span class="cn">{esc(c["category"])}</span>'
+                f'<span class="bar" role="img" aria-label="{esc(label)}">'
+                f'<span class="seg now{" over" if over else ""}" style="width:{hw:.1f}%"></span>'
+                + (f'<span class="seg one" style="left:{hw:.1f}%;width:{ow:.1f}%"></span>' if one else "")
+                + (f'<span class="mark" style="left:{100 * avg / mx:.1f}%"></span>' if avg else "")
+                + f'</span><span class="amt">{m(c["amount"])}</span>'
+                f'<span class="cd{" bad" if over else ""}">{dt}</span></li>')
+        return "".join(rows)
+
+    cats = [c for c in r["categories"] if c["amount"] > 0]
+    fixed = [c for c in cats if c.get("fixed")]
+    flex = [c for c in cats if not c.get("fixed")][:10]
+    where = ('<ul class="legend" aria-label="Legend"><li><i class="sw now"></i>this month</li>'
+             '<li><i class="sw over"></i>well over average</li><li><i class="sw avg"></i>previous average</li>'
+             '<li><i class="sw one"></i>one-off purchase</li></ul>')
+    if flex:
+        where += f'<h3>Flexible spending</h3><ul class="cats">{cat_rows(flex)}</ul>'
+    if fixed:
+        where += f'<h3>Fixed costs</h3><ul class="cats">{cat_rows(fixed)}</ul>'
+
+    # ---- income vs spending, one row per month
     hist = r["history"]
     hmax = max([h["income"] for h in hist] + [h["spending"] for h in hist] + [1])
-    trend = "".join(
-        f'<div class="hcol"><div class="hbars"><span class="hi" style="height:{100*h["income"]/hmax:.0f}%"></span>'
-        f'<span class="hs" style="height:{100*h["spending"]/hmax:.0f}%"></span></div><div class="hl">{h["month"][5:]}/{h["month"][2:4]}</div></div>'
-        for h in hist)
-    doc = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Money review {esc(r['month'])}</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><style>
-:root{{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#76736b;--line:#e7e4dc;--acc:#2f6f5e;--warn:#c2552d;--soft:#d9e8e2}}
-*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}}
-.wrap{{max-width:980px;margin:0 auto;padding:40px 28px 56px}}
-header{{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:22px}}
-h1{{font:600 30px/1.1 Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.01em}}
-.meta{{color:var(--mute);font-size:13px}}h3{{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}}
-.kpis{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}}
-.kpi,.card{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}}
-.kl{{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}}.kv{{font-size:26px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}}
-.ks{{font-size:12px;color:var(--mute)}}.grid{{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:start}}
-.row{{display:grid;grid-template-columns:130px 1fr 92px 70px;gap:10px;align-items:center;padding:5px 0;font-size:14px}}
-.bar{{position:relative;height:10px;background:#f0eee8;border-radius:6px}}.fill{{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:6px}}
-.fill.up{{background:var(--warn)}}.avg{{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}}
-.cv{{text-align:right;font-variant-numeric:tabular-nums}}.cd{{text-align:right;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}}.cd.up{{color:var(--warn);font-weight:600}}
-ul{{margin:0;padding:0;list-style:none}}.card li{{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}}.card li:last-child{{border:0}}
-.tag{{background:#fbe6dc;color:var(--warn);font-size:11px;padding:1px 6px;border-radius:8px}}
-.stack>*+*{{margin-top:14px}}.big{{font-size:24px;font-weight:650}}
-.gbar{{height:8px;background:#f0eee8;border-radius:6px;margin:8px 0 4px;overflow:hidden}}.gbar span{{display:block;height:100%;background:var(--acc)}}
-.gt{{display:flex;justify-content:space-between;font-size:14px}}.gs{{font-size:12px;color:var(--mute)}}.goal+.goal{{margin-top:12px}}
-.ok{{color:var(--acc)}}.bad{{color:var(--warn)}}
-.actions{{margin-top:14px;background:var(--ink);color:#fff;border-radius:14px;padding:18px 22px}}.actions h3{{color:#bdb9ae}}
-.actions ol{{margin:0;padding-left:20px}}.actions li{{padding:4px 0;font-size:15px}}
-.trend{{display:flex;gap:14px;align-items:flex-end;height:110px}}.hcol{{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}}
-.hbars{{flex:1;display:flex;gap:4px;align-items:flex-end;width:100%;justify-content:center}}.hbars span{{width:16px;border-radius:4px 4px 0 0}}
-.hi{{background:var(--soft)}}.hs{{background:var(--acc)}}.hl{{font-size:11px;color:var(--mute);margin-top:4px}}
-.legend{{font-size:11px;color:var(--mute);margin-top:8px}}.legend i{{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}}
-footer{{margin-top:18px;font-size:12px;color:var(--mute)}}
-.card ul.sig li{{display:block;font-size:13px;line-height:1.4}}.card ul.sig li.note{{color:var(--mute)}}
-@media(max-width:760px){{.kpis{{grid-template-columns:repeat(2,1fr)}}.grid{{grid-template-columns:1fr}}.row{{grid-template-columns:100px 1fr 80px}}.cd{{display:none}}}}
-</style></head><body><div class="wrap">
-<header><h1>Money review · {esc(datetime.strptime(r['month'], '%Y-%m').strftime('%B %Y'))}</h1>
-<div class="meta">compared with {esc(', '.join(r['compared_with']) or 'no earlier months')}</div></header>
-<div class="kpis">{kpis_html}</div>
-<div class="grid"><div class="card"><h3>Where it went <span style="text-transform:none;letter-spacing:0">· line = previous average</span></h3>{''.join(rows)}</div>
-<div class="stack"><div class="card"><h3>Recurring · {m(r['recurring_monthly_total'])}/mo</h3><ul>{rec or '<li>None detected yet</li>'}</ul></div>
-{ef_html}{'<div class="card"><h3>Goals</h3>' + goals + '</div>' if goals else ''}
-{'<div class="card"><h3>What I noticed</h3><ul class="sig">' + noticed + '</ul></div>' if noticed else ''}
-<div class="card"><h3>Income vs spending</h3><div class="trend">{trend}</div><div class="legend"><i style="background:var(--soft)"></i>income<i style="background:var(--acc)"></i>spending</div></div></div></div>
-{'<div class="actions"><h3>This month, do three things</h3><ol>' + acts + '</ol></div>' if acts else ''}
+    mrows = []
+    for h in hist:
+        cur = h["month"] == r["month"]
+        sw = 100 * min(h["spending"], max(h["income"], h["spending"])) / hmax
+        iw = 100 * h["income"] / hmax
+        saved = h["income"] - h["spending"]
+        if not h["income"]:
+            res = "income not in statements"
+        else:
+            res = (f'saved {m(saved)}' if saved >= 0 else
+                   f'<span class="bad"><span aria-hidden="true">▼</span> overspent {m(-saved)}</span>')
+        mrows.append(
+            f'<li class="{"cur" if cur else ""}"><span class="ml">{_mon(h["month"])}</span>'
+            f'<span class="bar" role="img" aria-label="{esc(_mon(h["month"], "%B"))}: income {esc(W(h["income"]))}, '
+            f'spent {esc(W(h["spending"]))}">'
+            f'<span class="seg" style="left:0;width:{iw:.1f}%;background:var(--soft)"></span>'
+            f'<span class="seg now" style="width:{sw:.1f}%"></span></span>'
+            f'<span class="mv">{m(h["spending"])}' + (f' of {m(h["income"])}' if h["income"] else " spent")
+            + f'<br>{res}</span></li>')
+    trend = ('<ul class="legend" aria-label="Legend"><li><i class="sw now"></i>spent</li>'
+             '<li><i class="sw saved"></i>left over</li></ul>'
+             f'<ul class="months">{"".join(mrows)}</ul>') if hist else ""
+
+    # ---- recurring
+    rec = "".join(
+        f'<li><span>{esc(nice_name(x["merchant"]))}</span><span class="v">{m(x["last_amount"])}'
+        + (f'<span class="tag"><span aria-hidden="true">▲</span><span class="sr">price up </span> {round(x["price_increase"]["pct"])}%</span>'
+           if x["price_increase"] else "") + "</span></li>"
+        for x in r["recurring"])
+
+    # ---- safety net
+    ef = r["emergency_fund"]
+    ef_html = ""
+    if ef:
+        if ef.get("months_covered") is not None:
+            tgt = ef.get("target_months", 6)
+            scale = max(tgt * 1.25, ef["months_covered"])
+            pct, tp = 100 * ef["months_covered"] / scale, 100 * tgt / scale
+            if ef.get("gap"):
+                status = (f'<span class="bad"><span aria-hidden="true">▼</span> {ef["months_short"]} months short</span>, '
+                          f'{m(ef["gap"])} to go')
+            else:
+                status = (f'<span class="good"><span aria-hidden="true">✓</span> at or above</span> '
+                          f'your {tgt}-month target')
+            ef_html = (f'<section class="card"><h2>Safety net</h2>'
+                       f'<div class="big">{ef["months_covered"]} months <small>of essentials</small></div>'
+                       f'<div class="gauge" role="img" aria-label="{ef["months_covered"]} of {tgt} months target">'
+                       f'<span class="seg now" style="width:{pct:.1f}%"></span>'
+                       f'<span class="tick" style="left:{tp:.1f}%"></span>'
+                       f'<span class="tl" style="left:{tp:.1f}%">{tgt}-month target</span></div>'
+                       f'<p class="fine" style="color:var(--ink)">{status}</p>'
+                       f'<p class="fine">{m(ef["liquid"])} set aside · essentials {m(ef["essential_monthly"])} a month</p></section>')
+        else:
+            ef_html = (f'<section class="card"><h2>Safety net</h2><div class="big">{m(ef["liquid"])}</div>'
+                       '<p class="fine">set aside. Essentials (like rent) aren\'t all in these statements yet, '
+                       'so this can\'t be counted in months.</p></section>')
+
+    # ---- goals
+    goals = []
+    for g in r["goals"]:
+        pct = round(g["progress_pct"] or 0)
+        by = _mon(g["by"], "%B %Y") if re.match(r"^\d{4}-\d{2}$", str(g["by"])) else esc(str(g["by"]))
+        if g["status"] == "on track":
+            st = '<span class="good"><span aria-hidden="true">✓</span> on track</span>'
+        elif g["status"] == "behind":
+            st = (f'<span class="bad"><span aria-hidden="true">▼</span> {m(g["shortfall_monthly"] * 100)}/mo short</span> '
+                  f'(needs {m(g["required_monthly"] * 100)}, you put in {m((g["planned_monthly"] or 0) * 100)})')
+        else:
+            st = f'needs {m(g["required_monthly"] * 100)}/mo'
+        goals.append(
+            f'<div class="goal"><div class="gt"><span>{esc(g["name"])}</span><span>{pct}%</span></div>'
+            f'<div class="gauge" role="img" aria-label="{esc(g["name"])}: {pct}% saved">'
+            f'<span class="seg now" style="width:{min(100, pct)}%"></span></div>'
+            f'<p class="fine">{m(g["saved"] * 100)} of {m(g["target"] * 100)} · by {by}</p>'
+            f'<p class="fine" style="color:var(--ink)">{st}</p></div>')
+
+    icon = '<span aria-hidden="true">ⓘ </span>'
+    noticed = "".join(f'<li class="{"note" if n else ""}">{icon if n else ""}{esc(t)}</li>'
+                      for t, n in plain_signals(r, actions)[:8])
+    acts = "".join(f"<li>{esc(a)}</li>" for a in actions)
+    cw = r["compared_with"]
+    meta = ("vs " + (_mon(cw[0]) if len(cw) == 1 else f"{_mon(cw[0])}–{_mon(cw[-1])}") + " average") if cw else "first month on record"
+
+    doc = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Money review – {esc(month_name)}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Monthly money review for {esc(month_name)}, generated locally by money-coach.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="{FAVICON}"><style>{REPORT_CSS}</style></head><body><main class="wrap">
+{banner_html}
+<header><h1>Money review · {esc(month_name)}</h1><p class="meta">{esc(meta)}</p></header>
+<p class="lede">{esc(r.get("headline") or "")}</p>
+<section aria-label="Summary"><ul class="kpis">{kpis}</ul></section>
+{'<section class="actions"><h2>This month, do three things</h2><ol>' + acts + '</ol></section>' if acts else '<div style="height:14px"></div>'}
+<div class="grid"><div class="stack">
+<section class="card"><h2>Where it went</h2>{where}</section>
+{'<section class="card"><h2>Income vs spending</h2>' + trend + '</section>' if trend else ''}
+{'<section class="card"><h2>What I noticed</h2><ul class="sig">' + noticed + '</ul></section>' if noticed else ''}
+</div><div class="stack">
+<section class="card"><h2>Recurring <span class="sub">· {m(r['recurring_monthly_total'])}/mo</span></h2><ul class="rows">{rec or '<li>None detected yet</li>'}</ul></section>
+{ef_html}
+{'<section class="card"><h2>Goals</h2>' + ''.join(goals) + '</section>' if goals else ''}
+</div></div>
 <footer>Generated locally by money-coach from your own statements. Nothing left this computer. Education, not investment or tax advice.</footer>
-</div></body></html>"""
+</main></body></html>"""
     Path(path).write_text(doc, encoding="utf-8")
 
 
