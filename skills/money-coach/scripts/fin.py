@@ -1648,7 +1648,7 @@ def render_html(r, actions, path, banner_html=""):
     esc = html.escape
     W = lambda c: money_whole(c, sym)
     m = lambda c: esc(W(c))
-    s, b, va = r["summary"], r["baseline"], r.get("vs_avg") or {}
+    s, va = r["summary"], r.get("vs_avg") or {}
     month_name = _mon(r["month"], "%B %Y")
 
     def delta(v, good_when_up, unit="money", label="vs avg"):
