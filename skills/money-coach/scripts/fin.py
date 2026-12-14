@@ -1070,7 +1070,7 @@ GOAL_ALIASES = {"by": ("target_month", "target_date", "month"), "monthly_contrib
                 "expected_return_pct": ("expected_return", "return_pct")}
 
 
-def goal_status(goal, monthly_saving, from_ym):
+def goal_status(goal, from_ym):
     goal = dict(goal)
     for key, alts in GOAL_ALIASES.items():           # tolerate the obvious alternative names
         for a in alts:
@@ -1205,7 +1205,7 @@ def make_headline(cur, avg_rate, avg_spending, signals, sym):
     return s + "."
 
 
-def build_report(con, p, ym, ms, note):
+def build_report(con, p, ym, note):
     sym = p["currency_symbol"]
     cur = month_summary(con, ym)
     complete = months_with_data(con, complete_only=True)
@@ -1387,7 +1387,7 @@ def build_report(con, p, ym, ms, note):
 
     # goals
     avg_saved = statistics.mean([s["saved"] for s in ess_months]) if ess_months else 0
-    goals = [goal_status(g, avg_saved / 100, add_months(ym, 1)) for g in (p.get("goals") or [])]
+    goals = [goal_status(g, add_months(ym, 1)) for g in (p.get("goals") or [])]
     for g in goals:
         if g["status"] == "behind":
             signals.append({"type": "goal_behind", "goal": g["name"],
@@ -1837,8 +1837,8 @@ def render_html(r, actions, path, banner_html=""):
 def cmd_report(a):
     p = load_profile()
     con = connect()
-    ym, ms, note = pick_month(con, a.month)
-    r = build_report(con, p, ym, ms, note)
+    ym, _, note = pick_month(con, a.month)
+    r = build_report(con, p, ym, note)
     if a.action:
         con.execute("DELETE FROM actions WHERE month=? AND status='open'", (ym,))
         con.executemany("INSERT INTO actions(month, text, created_at) VALUES (?,?,?)",
@@ -1886,7 +1886,7 @@ def cmd_goals(a):
     con = connect()
     ms = months_with_data(con)
     start = add_months(ms[-1], 1) if ms else date.today().strftime("%Y-%m")
-    print(json.dumps([goal_status(g, 0, start) for g in (p.get("goals") or [])], indent=2, ensure_ascii=False))
+    print(json.dumps([goal_status(g, start) for g in (p.get("goals") or [])], indent=2, ensure_ascii=False))
 
 
 def cmd_actions(a):

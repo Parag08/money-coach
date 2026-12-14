@@ -51,8 +51,8 @@ def main():
         import fin
         con = fin.connect()
         prof_d = fin.load_profile()
-        ym, ms, note = fin.pick_month(con, None)
-        r = fin.build_report(con, prof_d, ym, ms, note)
+        ym, _, note = fin.pick_month(con, None)
+        r = fin.build_report(con, prof_d, ym, note)
         fin.render_html(r, ACTIONS, OUT, banner_html=BANNER)
     print(f"wrote {OUT}")
 
